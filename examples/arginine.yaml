@@ -1,0 +1,62 @@
+# Olog: Arginine amino acid (Spivak & Kent, Diagram 1)
+name: arginine
+description: A simple olog about the amino acid arginine.
+
+types:
+  - id: amino_acid_in_dairy
+    label: "an amino acid found in dairy"
+  - id: arginine
+    label: "arginine"
+    singleton: true
+  - id: electrically_charged_side_chain
+    label: "an electrically-charged side chain"
+  - id: amino_acid
+    label: "an amino acid"
+  - id: side_chain
+    label: "a side chain"
+  - id: amine_group
+    label: "an amine group"
+  - id: carboxylic_acid
+    label: "a carboxylic acid"
+
+aspects:
+  - id: dairy_is
+    label: "is"
+    source: amino_acid_in_dairy
+    target: amino_acid
+  - id: dairy_has_side_chain
+    label: "has"
+    source: amino_acid_in_dairy
+    target: side_chain
+  - id: arginine_is
+    label: "is"
+    source: arginine
+    target: amino_acid
+  - id: arginine_has_side_chain
+    label: "has as side chain"
+    source: arginine
+    target: electrically_charged_side_chain
+  - id: charged_is
+    label: "is"
+    source: electrically_charged_side_chain
+    target: side_chain
+  - id: aa_has_side_chain
+    label: "has"
+    source: amino_acid
+    target: side_chain
+  - id: aa_has_amine
+    label: "has"
+    source: amino_acid
+    target: amine_group
+  - id: aa_has_carboxylic
+    label: "has"
+    source: amino_acid
+    target: carboxylic_acid
+
+facts:
+  - id: arginine_side_chain_commutes
+    name: "arginine's side chain via amino acid equals direct"
+    lhs:
+      aspects: [arginine_is, aa_has_side_chain]
+    rhs:
+      aspects: [arginine_has_side_chain, charged_is]

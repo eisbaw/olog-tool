@@ -1,0 +1,61 @@
+# Olog: Pseudo-metric space (Spivak & Kent, Section 6.7)
+name: pseudo_metric_space
+description: >
+  An olog encoding the definition of a pseudo-metric space (X, d).
+  A pseudo-metric space has a set X and a function d: X x X -> R>=0
+  satisfying identity, symmetry, and triangle inequality.
+
+types:
+  - id: point
+    label: "a point in X"
+  - id: point_pair
+    label: "a pair (x, y) of points in X"
+  - id: point_triple
+    label: "a triple (x, y, z) of points in X"
+  - id: nonneg_real
+    label: "a non-negative real number"
+
+aspects:
+  - id: pair_first
+    label: "yields, via the first component"
+    source: point_pair
+    target: point
+  - id: pair_second
+    label: "yields, via the second component"
+    source: point_pair
+    target: point
+  - id: distance
+    label: "has as distance d(x,y)"
+    source: point_pair
+    target: nonneg_real
+  - id: triple_xy
+    label: "yields pair (x, y)"
+    source: point_triple
+    target: point_pair
+  - id: triple_yz
+    label: "yields pair (y, z)"
+    source: point_triple
+    target: point_pair
+  - id: triple_xz
+    label: "yields pair (x, z)"
+    source: point_triple
+    target: point_pair
+  - id: swap
+    label: "yields (y, x)"
+    source: point_pair
+    target: point_pair
+
+facts:
+  - id: symmetry
+    name: "d(x,y) = d(y,x)"
+    lhs:
+      aspects: [distance]
+    rhs:
+      aspects: [swap, distance]
+
+products:
+  - id: point_pair_product
+    label: "X x X"
+    factors: [point, point]
+    result: point_pair
+    projections: [pair_first, pair_second]

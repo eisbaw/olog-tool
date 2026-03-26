@@ -1,0 +1,42 @@
+# Olog: Employee/Department (Spivak & Kent, Diagram 18/19)
+name: employee
+description: An olog about employees, departments, and their relationships.
+
+types:
+  - id: employee
+    label: "an employee"
+  - id: department
+    label: "a department"
+  - id: string
+    label: "a string"
+
+aspects:
+  - id: first_name
+    label: "has as first name"
+    source: employee
+    target: string
+  - id: last_name
+    label: "has as last name"
+    source: employee
+    target: string
+  - id: manager
+    label: "has as manager"
+    source: employee
+    target: employee
+  - id: works_in
+    label: "works in"
+    source: employee
+    target: department
+  - id: dept_name
+    label: "has as name"
+    source: department
+    target: string
+  - id: dept_secretary
+    label: "has as secretary"
+    source: department
+    target: employee
+
+facts: []
+# Note: A meaningful fact here would require an identity aspect on department.
+# E.g., "dept_secretary works_in the same department" would need a path
+# from department back to itself via the secretary's works_in aspect.

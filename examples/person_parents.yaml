@@ -1,0 +1,65 @@
+# Olog: Person with parents (Spivak & Kent, Diagram 11/12)
+name: person_parents
+description: An olog about people and their parents, with commutativity.
+
+types:
+  - id: child
+    label: "a child"
+  - id: person
+    label: "a person"
+  - id: parent_pair
+    label: "a pair (w, m) where w is a woman and m is a man"
+  - id: woman
+    label: "a woman"
+  - id: man
+    label: "a man"
+  - id: date
+    label: "a date"
+  - id: year
+    label: "a year"
+
+aspects:
+  - id: child_is
+    label: "is"
+    source: child
+    target: person
+  - id: has_parents
+    label: "has as parents"
+    source: person
+    target: parent_pair
+  - id: has_mother
+    label: "has as mother"
+    source: person
+    target: woman
+  - id: pair_woman
+    label: "yields, via the woman"
+    source: parent_pair
+    target: woman
+  - id: pair_man
+    label: "yields, via the man"
+    source: parent_pair
+    target: man
+  - id: woman_is
+    label: "is"
+    source: woman
+    target: person
+  - id: man_is
+    label: "is"
+    source: man
+    target: person
+  - id: has_birthday
+    label: "has as birthday"
+    source: person
+    target: date
+  - id: date_year
+    label: "has as year"
+    source: date
+    target: year
+
+facts:
+  - id: mother_commutes
+    name: "mother via parents equals direct mother"
+    lhs:
+      aspects: [has_parents, pair_woman]
+    rhs:
+      aspects: [has_mother]

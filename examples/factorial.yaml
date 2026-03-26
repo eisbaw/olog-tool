@@ -1,0 +1,66 @@
+# Olog: Factorial function (Spivak & Kent, Section 6.6)
+name: factorial
+description: >
+  An olog representing the factorial function via primitive recursion.
+  f(n) = n! where natural numbers are either zero or positive.
+
+types:
+  - id: nat
+    label: "a natural number"
+  - id: pos_nat
+    label: "a positive natural number"
+  - id: nat_pair
+    label: "a pair (p, q) where p is a positive natural number and q is a natural number"
+  - id: zero
+    label: "zero"
+    singleton: true
+
+aspects:
+  - id: include
+    label: "is"
+    source: pos_nat
+    target: nat
+    injective: true
+  - id: zero_is
+    label: "is"
+    source: zero
+    target: nat
+    injective: true
+  - id: decrement
+    label: "has as decrement"
+    source: pos_nat
+    target: nat
+  - id: factorial
+    label: "has as factorial"
+    source: nat
+    target: nat
+  - id: pair_p
+    label: "yields, via p"
+    source: nat_pair
+    target: pos_nat
+  - id: pair_q
+    label: "yields, via q"
+    source: nat_pair
+    target: nat
+  - id: multiply
+    label: "has as product p * q"
+    source: nat_pair
+    target: nat
+  - id: c_map
+    label: "yields pair (n, f(n-1))"
+    source: pos_nat
+    target: nat_pair
+
+facts:
+  - id: zero_factorial
+    name: "factorial of zero equals zero as a natural number (f(0) = 0, encoding 1 as the zero element)"
+    lhs:
+      aspects: [zero_is, factorial]
+    rhs:
+      aspects: [zero_is]
+  - id: pos_factorial
+    name: "factorial of positive n: n * (n-1)!"
+    lhs:
+      aspects: [include, factorial]
+    rhs:
+      aspects: [c_map, multiply]
