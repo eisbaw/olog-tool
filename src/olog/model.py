@@ -125,6 +125,10 @@ class FunctorMapping(BaseModel):
 class Olog(BaseModel):
     """A complete olog: types, aspects, facts, and extended constructs."""
 
+    # frozen=True makes the model hashable and prevents mutation after construction.
+    # cached_property works on frozen Pydantic models because it writes to __dict__
+    # directly, bypassing __setattr__. If a future Pydantic version guards __dict__
+    # writes for non-field attributes, these caches will need a different approach.
     model_config = ConfigDict(frozen=True)
 
     name: str
@@ -178,13 +182,18 @@ class Olog(BaseModel):
     def aspects_to(self, type_id: str) -> list[Aspect]:
         return self._aspects_by_target.get(type_id, [])
 
-    def outgoing_map(self) -> dict[str, list[tuple[str, str, str]]]:
-        """Return map of type_id -> [(aspect_id, label, target_id)]."""
+    @cached_property
+    def _outgoing_map(self) -> dict[str, list[tuple[str, str, str]]]:
         result: dict[str, list[tuple[str, str, str]]] = {t.id: [] for t in self.types}
-        for a in self.aspects:
-            if a.source in result:
-                result[a.source].append((a.id, a.label, a.target))
+        for src_id, aspects in self._aspects_by_source.items():
+            if src_id in result:
+                for a in aspects:
+                    result[src_id].append((a.id, a.label, a.target))
         return result
+
+    def outgoing_map(self) -> dict[str, list[tuple[str, str, str]]]:
+        """Return map of type_id -> [(aspect_id, label, target_id)]. Cached."""
+        return self._outgoing_map
 
     def resolve_path(self, path: Path) -> list[Aspect]:
         """Resolve a Path to its list of Aspect objects. Raises KeyError if any missing."""

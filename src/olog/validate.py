@@ -5,12 +5,9 @@ Checks structural correctness and rules of good practice from Spivak & Kent.
 
 from __future__ import annotations
 
-import logging
 from dataclasses import dataclass, field
 
 from olog.model import Olog
-
-log = logging.getLogger(__name__)
 
 
 @dataclass
