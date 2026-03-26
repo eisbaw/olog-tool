@@ -1,0 +1,90 @@
+# Demo: File system domain model
+# Showcases: singleton types, rendering, path equality verification
+# Run: olog validate examples/file_system.yaml
+#       olog verify examples/file_system.yaml
+#       olog check-path examples/file_system.yaml \
+#         --lhs file_dir,dir_fs --rhs file_fs
+name: file_system
+description: >
+  A simple file system model: files live in directories,
+  directories live in a file system, with size and permission aspects.
+
+types:
+  - id: file_system
+    label: "a file system"
+  - id: directory
+    label: "a directory"
+  - id: file
+    label: "a file"
+  - id: path_string
+    label: "a path string"
+  - id: byte_count
+    label: "a byte count"
+  - id: permission
+    label: "a permission set"
+  - id: root_dir
+    label: "a root directory"
+    singleton: true
+  - id: user
+    label: "a user"
+
+aspects:
+  - id: file_dir
+    label: "lives in"
+    source: file
+    target: directory
+  - id: file_name
+    label: "has as name"
+    source: file
+    target: path_string
+  - id: file_size
+    label: "has as size"
+    source: file
+    target: byte_count
+  - id: file_perm
+    label: "has as permissions"
+    source: file
+    target: permission
+  - id: file_owner
+    label: "is owned by"
+    source: file
+    target: user
+  - id: file_fs
+    label: "is on"
+    source: file
+    target: file_system
+  - id: dir_parent
+    label: "has as parent"
+    source: directory
+    target: directory
+  - id: dir_name
+    label: "has as name"
+    source: directory
+    target: path_string
+  - id: dir_fs
+    label: "is on"
+    source: directory
+    target: file_system
+  - id: root_is_dir
+    label: "is"
+    source: root_dir
+    target: directory
+    injective: true
+  - id: fs_root
+    label: "has as root"
+    source: file_system
+    target: root_dir
+
+facts:
+  - id: file_on_same_fs
+    name: "a file's directory's filesystem is the file's filesystem"
+    lhs:
+      aspects: [file_dir, dir_fs]
+    rhs:
+      aspects: [file_fs]
+  - id: parent_on_same_fs
+    name: "a directory's parent is on the same filesystem"
+    lhs:
+      aspects: [dir_parent, dir_fs]
+    rhs:
+      aspects: [dir_fs]

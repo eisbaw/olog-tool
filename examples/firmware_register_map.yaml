@@ -1,0 +1,90 @@
+# Demo: Firmware register map with constraints
+# Showcases: validation, Z3 consistency, rendering
+# Run: olog validate examples/firmware_register_map.yaml
+#       olog verify examples/firmware_register_map.yaml
+#       olog render examples/firmware_register_map.yaml -o firmware.png
+name: firmware_register_map
+description: >
+  A firmware register map modeling a peripheral with clock, interrupt,
+  and configuration registers. Demonstrates constraints between
+  hardware configuration values.
+
+types:
+  - id: peripheral
+    label: "a peripheral"
+  - id: register_block
+    label: "a register block"
+  - id: clock_config
+    label: "a clock configuration"
+  - id: interrupt_config
+    label: "an interrupt configuration"
+  - id: clock_source
+    label: "a clock source"
+  - id: frequency
+    label: "a frequency in Hz"
+  - id: irq_number
+    label: "an IRQ number"
+  - id: enable_bit
+    label: "an enable bit"
+  - id: peripheral_name
+    label: "a peripheral name"
+
+aspects:
+  - id: periph_regs
+    label: "has as register block"
+    source: peripheral
+    target: register_block
+  - id: periph_name
+    label: "has as name"
+    source: peripheral
+    target: peripheral_name
+  - id: regs_clk
+    label: "has as clock config"
+    source: register_block
+    target: clock_config
+  - id: regs_irq
+    label: "has as interrupt config"
+    source: register_block
+    target: interrupt_config
+  - id: clk_source
+    label: "uses as clock source"
+    source: clock_config
+    target: clock_source
+  - id: clk_enable
+    label: "has as enable"
+    source: clock_config
+    target: enable_bit
+  - id: source_freq
+    label: "has as frequency"
+    source: clock_source
+    target: frequency
+  - id: irq_number
+    label: "has as IRQ number"
+    source: interrupt_config
+    target: irq_number
+  - id: irq_enable
+    label: "has as enable"
+    source: interrupt_config
+    target: enable_bit
+  - id: periph_clk_source
+    label: "uses as clock source"
+    source: peripheral
+    target: clock_source
+  - id: periph_freq
+    label: "runs at"
+    source: peripheral
+    target: frequency
+
+facts:
+  - id: clock_path_commutes
+    name: "peripheral's frequency equals its clock source's frequency"
+    lhs:
+      aspects: [periph_freq]
+    rhs:
+      aspects: [periph_clk_source, source_freq]
+  - id: clock_source_via_regs
+    name: "peripheral's clock source matches register block's clock config source"
+    lhs:
+      aspects: [periph_clk_source]
+    rhs:
+      aspects: [periph_regs, regs_clk, clk_source]

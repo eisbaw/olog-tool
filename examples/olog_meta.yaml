@@ -1,0 +1,188 @@
+# Demo: Self-referential olog — the olog toolkit models itself
+# Showcases: dogfooding, all toolkit features
+# Run: olog validate examples/olog_meta.yaml
+#       olog verify examples/olog_meta.yaml
+#       olog render examples/olog_meta.yaml -o olog_meta.png
+#       olog generate examples/olog_meta.yaml -t pydantic
+#       olog export-lean examples/olog_meta.yaml
+#
+# Compare the generated Pydantic models with the actual src/olog/model.py
+#
+# Limitation: ologs require functional (single-valued) aspects. The actual
+# model has list-valued fields (types, aspects, facts) which cannot be
+# directly represented as aspects. We model what we can.
+name: olog_meta
+description: >
+  An olog that models the olog toolkit's own data model.
+  Types correspond to the classes in model.py, aspects correspond
+  to their fields. This is the tool eating its own dogfood.
+
+types:
+  - id: olog
+    label: "an olog"
+  - id: olog_type
+    label: "an olog type"
+  - id: aspect
+    label: "an aspect"
+  - id: fact
+    label: "a fact"
+  - id: path
+    label: "a path"
+  - id: pullback
+    label: "a pullback"
+  - id: product
+    label: "a product"
+  - id: coproduct
+    label: "a coproduct"
+  - id: pushout
+    label: "a pushout"
+  - id: label_text
+    label: "a label text"
+  - id: identifier
+    label: "an identifier string"
+  - id: bool_flag
+    label: "a boolean flag"
+
+aspects:
+  # Olog -> its scalar attributes
+  - id: olog_name
+    label: "has as name"
+    source: olog
+    target: label_text
+  - id: olog_description
+    label: "has as description"
+    source: olog
+    target: label_text
+
+  # Type aspects
+  - id: type_id_val
+    label: "has as ID"
+    source: olog_type
+    target: identifier
+    injective: true
+  - id: type_label
+    label: "has as label"
+    source: olog_type
+    target: label_text
+  - id: type_singleton
+    label: "has as singleton flag"
+    source: olog_type
+    target: bool_flag
+  - id: type_empty
+    label: "has as empty flag"
+    source: olog_type
+    target: bool_flag
+
+  # Aspect aspects
+  - id: aspect_id_val
+    label: "has as ID"
+    source: aspect
+    target: identifier
+    injective: true
+  - id: aspect_label
+    label: "has as label"
+    source: aspect
+    target: label_text
+  - id: aspect_source
+    label: "has as source"
+    source: aspect
+    target: olog_type
+  - id: aspect_target
+    label: "has as target"
+    source: aspect
+    target: olog_type
+  - id: aspect_injective
+    label: "has as injective flag"
+    source: aspect
+    target: bool_flag
+  - id: aspect_surjective
+    label: "has as surjective flag"
+    source: aspect
+    target: bool_flag
+
+  # Fact aspects
+  - id: fact_id
+    label: "has as ID"
+    source: fact
+    target: identifier
+    injective: true
+  - id: fact_name
+    label: "has as name"
+    source: fact
+    target: label_text
+  - id: fact_lhs
+    label: "has as left-hand path"
+    source: fact
+    target: path
+  - id: fact_rhs
+    label: "has as right-hand path"
+    source: fact
+    target: path
+
+  # Path — note: a path's aspect list is sequence-valued, which cannot
+  # be modeled as a single functional aspect. We model the first aspect
+  # as a representative.
+  - id: path_first_aspect
+    label: "has as first aspect"
+    source: path
+    target: aspect
+
+  # Pullback aspects
+  - id: pb_over
+    label: "is over"
+    source: pullback
+    target: olog_type
+  - id: pb_result
+    label: "has as result"
+    source: pullback
+    target: olog_type
+  - id: pb_left
+    label: "has as left arrow"
+    source: pullback
+    target: aspect
+  - id: pb_right
+    label: "has as right arrow"
+    source: pullback
+    target: aspect
+
+  # Product aspects
+  - id: prod_result
+    label: "has as result"
+    source: product
+    target: olog_type
+
+  # Coproduct aspects
+  - id: coprod_result
+    label: "has as result"
+    source: coproduct
+    target: olog_type
+
+  # Pushout aspects
+  - id: po_over
+    label: "is over"
+    source: pushout
+    target: olog_type
+  - id: po_result
+    label: "has as result"
+    source: pushout
+    target: olog_type
+
+facts:
+  - id: pb_left_targets_over
+    name: "a pullback's left arrow targets the 'over' type"
+    lhs:
+      aspects: [pb_left, aspect_target]
+    rhs:
+      aspects: [pb_over]
+  - id: pb_right_targets_over
+    name: "a pullback's right arrow targets the 'over' type"
+    lhs:
+      aspects: [pb_right, aspect_target]
+    rhs:
+      aspects: [pb_over]
+
+# Note on list-valued fields: An olog has many types, many aspects, many
+# facts, etc. These are one-to-many relationships and cannot be modeled
+# as functional aspects. A proper encoding would use fiber products or
+# explicit "membership" relation types. We omit these to keep the example
+# focused on what functional aspects can express.

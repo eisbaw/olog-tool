@@ -1,0 +1,57 @@
+# Demo: Multi-team integration with functor mapping
+# Showcases: functor checking between two ologs
+# This file contains TWO ologs and a functor mapping between them.
+# The hardware team and firmware team each have their own model of a device.
+name: firmware_view
+description: >
+  Firmware team's view of a device: focuses on registers and memory.
+
+types:
+  - id: device
+    label: "a device"
+  - id: register
+    label: "a register"
+  - id: address
+    label: "a memory address"
+  - id: value
+    label: "a register value"
+
+aspects:
+  - id: dev_ctrl_reg
+    label: "has as control register"
+    source: device
+    target: register
+  - id: dev_status_reg
+    label: "has as status register"
+    source: device
+    target: register
+  - id: reg_addr
+    label: "is mapped at"
+    source: register
+    target: address
+  - id: reg_val
+    label: "contains"
+    source: register
+    target: value
+
+facts: []
+
+# --- The hardware team's olog would be in a separate file: ---
+# name: hardware_view
+# types:
+#   - id: component    ->  maps to "device"
+#   - id: port         ->  maps to "register"
+#   - id: pin_address  ->  maps to "address"
+#   - id: signal       ->  maps to "value"
+# aspects:
+#   - id: comp_ctrl    ->  maps to "dev_ctrl_reg"
+#   - id: comp_status  ->  maps to "dev_status_reg"
+#   - id: port_pin     ->  maps to "reg_addr"
+#   - id: port_signal  ->  maps to "reg_val"
+#
+# Functor: hardware_view -> firmware_view
+# type_map:   {component: device, port: register, pin_address: address, signal: value}
+# aspect_map: {comp_ctrl: dev_ctrl_reg, comp_status: dev_status_reg,
+#              port_pin: reg_addr, port_signal: reg_val}
+#
+# Run functor check programmatically — see tests for example.

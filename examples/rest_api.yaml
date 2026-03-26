@@ -1,0 +1,94 @@
+# Demo: REST API domain model
+# Showcases: code generation (Pydantic models, JSON Schema)
+# Run: olog generate examples/rest_api.yaml -t pydantic
+#       olog generate examples/rest_api.yaml -t json-schema
+name: rest_api
+description: >
+  A REST API for a task management system. Demonstrates generating
+  Pydantic models and JSON Schema from an olog.
+
+types:
+  - id: user
+    label: "a user"
+  - id: project
+    label: "a project"
+  - id: task
+    label: "a task"
+  - id: comment
+    label: "a comment"
+  - id: email
+    label: "an email address"
+  - id: username
+    label: "a username"
+  - id: task_status
+    label: "a task status"
+  - id: priority_level
+    label: "a priority level"
+  - id: timestamp
+    label: "a timestamp"
+  - id: text_body
+    label: "a text body"
+
+aspects:
+  - id: user_email
+    label: "has as email"
+    source: user
+    target: email
+    injective: true
+  - id: user_name
+    label: "has as username"
+    source: user
+    target: username
+    injective: true
+  - id: project_owner
+    label: "is owned by"
+    source: project
+    target: user
+  - id: project_name
+    label: "has as name"
+    source: project
+    target: text_body
+  - id: task_project
+    label: "belongs to"
+    source: task
+    target: project
+  - id: task_assignee
+    label: "is assigned to"
+    source: task
+    target: user
+  - id: task_status
+    label: "has as status"
+    source: task
+    target: task_status
+  - id: task_priority
+    label: "has as priority"
+    source: task
+    target: priority_level
+  - id: task_created
+    label: "was created at"
+    source: task
+    target: timestamp
+  - id: task_title
+    label: "has as title"
+    source: task
+    target: text_body
+  - id: comment_task
+    label: "is on"
+    source: comment
+    target: task
+  - id: comment_author
+    label: "was written by"
+    source: comment
+    target: user
+  - id: comment_body
+    label: "has as body"
+    source: comment
+    target: text_body
+  - id: comment_created
+    label: "was created at"
+    source: comment
+    target: timestamp
+
+facts: []
+# A meaningful commutative diagram here would require additional structure,
+# e.g. a direct comment->project aspect to constrain against comment_task -> task_project.

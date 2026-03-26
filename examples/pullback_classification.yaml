@@ -1,0 +1,72 @@
+# Demo: Classification and subtyping using pullbacks
+# Showcases: pullback construct, validation of extended constructs
+# Run: olog validate examples/pullback_classification.yaml
+#       olog render examples/pullback_classification.yaml -o pullback.png
+name: pullback_classification
+description: >
+  Classifying customers by combining two properties: wealth and loyalty.
+  The pullback "a wealthy loyal customer" is the fiber product of
+  "a wealthy customer" and "a loyal customer" over "a customer".
+  From Spivak & Kent, Example 5.2.1.
+
+types:
+  - id: customer
+    label: "a customer"
+  - id: wealthy_customer
+    label: "a wealthy customer"
+  - id: loyal_customer
+    label: "a loyal customer"
+  - id: wealthy_loyal_customer
+    label: "a wealthy loyal customer"
+  - id: wealth_level
+    label: "a wealth level"
+  - id: loyalty_score
+    label: "a loyalty score"
+
+aspects:
+  - id: wealthy_is
+    label: "is"
+    source: wealthy_customer
+    target: customer
+    injective: true
+  - id: loyal_is
+    label: "is"
+    source: loyal_customer
+    target: customer
+    injective: true
+  - id: wl_is_wealthy
+    label: "is"
+    source: wealthy_loyal_customer
+    target: wealthy_customer
+    injective: true
+  - id: wl_is_loyal
+    label: "is"
+    source: wealthy_loyal_customer
+    target: loyal_customer
+    injective: true
+  - id: cust_wealth
+    label: "has as wealth level"
+    source: customer
+    target: wealth_level
+  - id: cust_loyalty
+    label: "has as loyalty score"
+    source: customer
+    target: loyalty_score
+
+facts:
+  - id: pullback_commutes
+    name: "a wealthy loyal customer is the same customer via both paths"
+    lhs:
+      aspects: [wl_is_wealthy, wealthy_is]
+    rhs:
+      aspects: [wl_is_loyal, loyal_is]
+
+pullbacks:
+  - id: wealthy_loyal_pb
+    label: "wealthy x loyal over customer"
+    over: customer
+    left: wealthy_is
+    right: loyal_is
+    result: wealthy_loyal_customer
+    proj_left: wl_is_wealthy
+    proj_right: wl_is_loyal

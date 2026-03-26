@@ -1,0 +1,72 @@
+# Demo: Product types
+# Showcases: product construct, Z3 verification of symmetry
+# Run: olog verify examples/product_coordinates.yaml
+#       olog check-path examples/product_coordinates.yaml \
+#         --lhs swap,distance --rhs distance
+name: product_coordinates
+description: >
+  2D coordinates as a product of two real number axes.
+  Includes a distance function and symmetry constraint.
+
+types:
+  - id: point
+    label: "a 2D point"
+  - id: real
+    label: "a real number"
+  - id: point_pair
+    label: "a pair of 2D points"
+  - id: distance_value
+    label: "a non-negative real number"
+
+aspects:
+  - id: x_coord
+    label: "has as x coordinate"
+    source: point
+    target: real
+  - id: y_coord
+    label: "has as y coordinate"
+    source: point
+    target: real
+  - id: pair_first
+    label: "yields, via the first point"
+    source: point_pair
+    target: point
+  - id: pair_second
+    label: "yields, via the second point"
+    source: point_pair
+    target: point
+  - id: distance
+    label: "has as distance"
+    source: point_pair
+    target: distance_value
+  - id: swap
+    label: "yields the swapped pair"
+    source: point_pair
+    target: point_pair
+
+facts:
+  - id: distance_symmetric
+    name: "distance is symmetric: d(a,b) = d(b,a)"
+    lhs:
+      aspects: [distance]
+    rhs:
+      aspects: [swap, distance]
+  - id: swap_first
+    name: "first of swapped pair is second of original"
+    lhs:
+      aspects: [swap, pair_first]
+    rhs:
+      aspects: [pair_second]
+  - id: swap_second
+    name: "second of swapped pair is first of original"
+    lhs:
+      aspects: [swap, pair_second]
+    rhs:
+      aspects: [pair_first]
+
+products:
+  - id: point_product
+    label: "R x R"
+    factors: [real, real]
+    result: point
+    projections: [x_coord, y_coord]

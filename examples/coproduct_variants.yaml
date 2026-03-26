@@ -1,0 +1,66 @@
+# Demo: Variant/union types using coproducts
+# Showcases: coproduct construct
+# Run: olog validate examples/coproduct_variants.yaml
+#       olog render examples/coproduct_variants.yaml -o coproducts.png
+name: coproduct_variants
+description: >
+  Modeling a network message that is either a request or a response.
+  The coproduct "a message" = "a request" + "a response" represents
+  a tagged union / sum type.
+
+types:
+  - id: request
+    label: "a request"
+  - id: response
+    label: "a response"
+  - id: message
+    label: "a message"
+  - id: endpoint
+    label: "an endpoint"
+  - id: payload
+    label: "a payload"
+  - id: status_code
+    label: "a status code"
+  - id: method
+    label: "an HTTP method"
+  - id: timestamp
+    label: "a timestamp"
+
+aspects:
+  - id: req_is_msg
+    label: "is"
+    source: request
+    target: message
+    injective: true
+  - id: resp_is_msg
+    label: "is"
+    source: response
+    target: message
+    injective: true
+  - id: msg_timestamp
+    label: "was sent at"
+    source: message
+    target: timestamp
+  - id: msg_payload
+    label: "carries"
+    source: message
+    target: payload
+  - id: req_endpoint
+    label: "targets"
+    source: request
+    target: endpoint
+  - id: req_method
+    label: "uses"
+    source: request
+    target: method
+  - id: resp_status
+    label: "has as status"
+    source: response
+    target: status_code
+
+coproducts:
+  - id: message_coproduct
+    label: "request + response"
+    summands: [request, response]
+    result: message
+    injections: [req_is_msg, resp_is_msg]

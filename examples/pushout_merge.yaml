@@ -1,0 +1,84 @@
+# Demo: Pushout / quotient types
+# Showcases: pushout construct, merging/identifying types
+# Run: olog validate examples/pushout_merge.yaml
+#       olog render examples/pushout_merge.yaml -o pushout.png
+name: pushout_merge
+description: >
+  Merging two department views where shared employees are identified.
+  Department A and Department B share some employees (via the "shared" type).
+  The pushout identifies shared employees in the merged view.
+  From Spivak & Kent, Section 6.2.
+
+types:
+  - id: shared_employee
+    label: "a shared employee"
+  - id: dept_a_employee
+    label: "a department A employee"
+  - id: dept_b_employee
+    label: "a department B employee"
+  - id: merged_employee
+    label: "a merged-view employee"
+  - id: employee_name
+    label: "an employee name"
+
+aspects:
+  - id: shared_in_a
+    label: "works in A as"
+    source: shared_employee
+    target: dept_a_employee
+    injective: true
+  - id: shared_in_b
+    label: "works in B as"
+    source: shared_employee
+    target: dept_b_employee
+    injective: true
+  - id: a_to_merged
+    label: "is viewed as"
+    source: dept_a_employee
+    target: merged_employee
+  - id: b_to_merged
+    label: "is viewed as"
+    source: dept_b_employee
+    target: merged_employee
+  - id: a_name
+    label: "has as name"
+    source: dept_a_employee
+    target: employee_name
+  - id: b_name
+    label: "has as name"
+    source: dept_b_employee
+    target: employee_name
+  - id: merged_name
+    label: "has as name"
+    source: merged_employee
+    target: employee_name
+
+facts:
+  - id: pushout_commutes
+    name: "shared employees map to the same merged employee"
+    lhs:
+      aspects: [shared_in_a, a_to_merged]
+    rhs:
+      aspects: [shared_in_b, b_to_merged]
+  - id: name_preserved_a
+    name: "merging preserves names from department A"
+    lhs:
+      aspects: [a_to_merged, merged_name]
+    rhs:
+      aspects: [a_name]
+  - id: name_preserved_b
+    name: "merging preserves names from department B"
+    lhs:
+      aspects: [b_to_merged, merged_name]
+    rhs:
+      aspects: [b_name]
+
+pushouts:
+  - id: employee_pushout
+    label: "dept_a + dept_b over shared"
+    over: shared_employee
+    left: shared_in_a
+    right: shared_in_b
+    result: merged_employee
+    inj_left: a_to_merged
+    inj_right: b_to_merged

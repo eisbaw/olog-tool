@@ -1,0 +1,70 @@
+# Demo: Injective and surjective aspects
+# Showcases: injective (hooked arrow) and surjective (two-headed arrow) markers
+# Run: olog validate examples/injective_surjective.yaml
+#       olog render examples/injective_surjective.yaml -o inj_surj.png
+#       olog export-lean examples/injective_surjective.yaml
+name: injective_surjective
+description: >
+  Demonstrates injective (1-to-1) and surjective (onto) aspects.
+  Lean 4 export generates axioms for these properties.
+
+types:
+  - id: student
+    label: "a student"
+  - id: student_id
+    label: "a student ID"
+  - id: email
+    label: "an email address"
+  - id: department
+    label: "a department"
+  - id: advisor
+    label: "an advisor"
+  - id: building
+    label: "a building"
+
+aspects:
+  - id: student_sid
+    label: "has as student ID"
+    source: student
+    target: student_id
+    injective: true
+  - id: student_email
+    label: "has as email"
+    source: student
+    target: email
+    injective: true
+  - id: student_dept
+    label: "is in"
+    source: student
+    target: department
+    surjective: true
+  - id: student_advisor
+    label: "is advised by"
+    source: student
+    target: advisor
+  - id: dept_building
+    label: "is housed in"
+    source: department
+    target: building
+  - id: advisor_dept
+    label: "belongs to"
+    source: advisor
+    target: department
+  - id: advisor_building
+    label: "has office in"
+    source: advisor
+    target: building
+
+facts:
+  - id: advisor_in_dept_building
+    name: "an advisor's office building is their department's building"
+    lhs:
+      aspects: [advisor_building]
+    rhs:
+      aspects: [advisor_dept, dept_building]
+  - id: student_advisor_in_dept
+    name: "a student's advisor is in the student's department"
+    lhs:
+      aspects: [student_advisor, advisor_dept]
+    rhs:
+      aspects: [student_dept]

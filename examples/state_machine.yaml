@@ -1,0 +1,56 @@
+# Demo: State machine modeled structurally
+# Showcases: how ologs capture structure (not behavior) of state machines
+# Run: olog render examples/state_machine.yaml -o state_machine.png
+#       olog export-lean examples/state_machine.yaml
+name: state_machine
+description: >
+  A boot sequence state machine for an embedded device, modeled structurally.
+  Ologs cannot model temporal transitions directly, but they can model the
+  structure: states, transitions, guards, and actions as types with
+  functional relationships.
+
+types:
+  - id: state
+    label: "a state"
+  - id: transition
+    label: "a transition"
+  - id: guard
+    label: "a guard condition"
+  - id: action
+    label: "an action"
+  - id: state_name
+    label: "a state name"
+  - id: bool_value
+    label: "a boolean value"
+
+aspects:
+  - id: trans_from
+    label: "goes from"
+    source: transition
+    target: state
+  - id: trans_to
+    label: "goes to"
+    source: transition
+    target: state
+  - id: trans_guard
+    label: "has as guard"
+    source: transition
+    target: guard
+  - id: trans_action
+    label: "triggers"
+    source: transition
+    target: action
+  - id: guard_eval
+    label: "evaluates to"
+    source: guard
+    target: bool_value
+  - id: state_name
+    label: "has as name"
+    source: state
+    target: state_name
+    injective: true
+
+facts: []
+# No commutative diagrams needed here — the olog captures the structural
+# relationships between states, transitions, guards, and actions.
+# Temporal ordering (which transition fires when) is outside olog scope.

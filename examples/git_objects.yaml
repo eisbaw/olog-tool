@@ -1,0 +1,93 @@
+# Demo: Real-world software domain — Git object model
+# Showcases: modeling a well-known system, Z3 verification, Lean export
+# Run: olog validate examples/git_objects.yaml
+#       olog verify examples/git_objects.yaml
+#       olog render examples/git_objects.yaml -o git.png
+#       olog export-lean examples/git_objects.yaml
+name: git_objects
+description: >
+  The core Git object model: commits, trees, blobs, and their
+  relationships. A commit points to a tree (snapshot), a parent
+  commit, and an author. Trees contain entries pointing to blobs
+  or other trees.
+
+types:
+  - id: commit
+    label: "a commit"
+  - id: tree
+    label: "a tree"
+  - id: blob
+    label: "a blob"
+  - id: tree_entry
+    label: "a tree entry"
+  - id: author
+    label: "an author"
+  - id: sha
+    label: "a SHA-1 hash"
+  - id: message
+    label: "a commit message"
+  - id: filename
+    label: "a filename"
+  - id: name_string
+    label: "a name string"
+  - id: timestamp
+    label: "a timestamp"
+
+aspects:
+  - id: commit_tree
+    label: "has as tree"
+    source: commit
+    target: tree
+  - id: commit_parent
+    label: "has as parent"
+    source: commit
+    target: commit
+  - id: commit_author
+    label: "was authored by"
+    source: commit
+    target: author
+  - id: commit_message
+    label: "has as message"
+    source: commit
+    target: message
+  - id: commit_sha
+    label: "has as SHA"
+    source: commit
+    target: sha
+    injective: true
+  - id: tree_sha
+    label: "has as SHA"
+    source: tree
+    target: sha
+    injective: true
+  - id: blob_sha
+    label: "has as SHA"
+    source: blob
+    target: sha
+    injective: true
+  - id: entry_tree
+    label: "belongs to"
+    source: tree_entry
+    target: tree
+  - id: entry_name
+    label: "has as name"
+    source: tree_entry
+    target: filename
+  - id: entry_blob
+    label: "points to"
+    source: tree_entry
+    target: blob
+  - id: author_name
+    label: "has as name"
+    source: author
+    target: name_string
+  - id: commit_time
+    label: "was committed at"
+    source: commit
+    target: timestamp
+
+facts: []
+# Note: Git's DAG structure (parent chain) is self-referential.
+# The commit_parent aspect models this as a function, which works
+# for non-merge commits (single parent). Merge commits would need
+# a relation type, not an aspect.
