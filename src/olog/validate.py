@@ -5,10 +5,12 @@ Checks structural correctness and rules of good practice from Spivak & Kent.
 
 from __future__ import annotations
 
-import re
+import logging
 from dataclasses import dataclass, field
 
 from olog.model import Olog
+
+log = logging.getLogger(__name__)
 
 
 @dataclass
@@ -104,20 +106,24 @@ def _check_aspects(olog: Olog, result: ValidationResult, type_ids: set[str]) -> 
         if a.target not in type_ids:
             result.add("error", f"aspect:{a.id}", f"Target type '{a.target}' does not exist")
 
-        # Rule 2.2.1: Arrow label should yield a valid English sentence
-        # source_label + arrow_label + target_label
-        # We check that the label starts with a verb-like word (heuristic)
+        # Rule 2.2.1: Arrow label should start with a verb.
+        # Rather than enumerating valid verbs, warn on labels that clearly
+        # start with non-verb words (articles, pronouns, prepositions).
         label = a.label.strip()
-        if label and not re.match(r"^(has|is|yields|gives|maps|sends|returns|was|gets|goes|"
-                                  r"lives|works|orbits|contains|produces|owns|eats|makes|"
-                                  r"comes|belongs|refers|points|uses|reads|writes|takes|"
-                                  r"can be|should be|will be|are|were)",
-                                  label, re.IGNORECASE):
-            result.add(
-                "warning",
-                f"aspect:{a.id}",
-                f"Label '{label}' may not start with a verb (Rule 2.2.1)",
-            )
+        if label:
+            first_word = label.split()[0].lower()
+            non_verb_starts = {
+                "a", "an", "the", "this", "that", "its", "my", "your",
+                "his", "her", "our", "their", "some", "every", "each",
+                "no", "not", "and", "or", "but", "if", "when", "where",
+                "which", "who", "whom", "what", "how", "why",
+            }
+            if first_word in non_verb_starts:
+                result.add(
+                    "warning",
+                    f"aspect:{a.id}",
+                    f"Label '{label}' should start with a verb (Rule 2.2.1)",
+                )
 
         if a.injective and a.surjective:
             # Valid (bijective), but worth noting

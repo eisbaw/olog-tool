@@ -35,16 +35,39 @@ def _is_collection_type(annotation: str) -> bool:
 
 
 def _extract_inner_type(annotation: str) -> str | None:
-    """Extract the inner type from a generic like List[Foo] -> Foo."""
+    """Extract the inner type from a generic like List[Foo] -> Foo.
+
+    For Dict[K, V] or similar multi-arg generics, returns the last
+    top-level type argument (bracket-aware split).
+    """
     m = re.match(r"\w+\[(.+)\]$", annotation)
     if m:
         inner = m.group(1).strip()
-        # For Dict, take the value type
-        if "," in inner:
-            parts = inner.split(",")
-            return parts[-1].strip()
-        return inner
+        # Bracket-aware split on commas: only split at depth 0
+        parts = _split_top_level(inner)
+        return parts[-1].strip()
     return None
+
+
+def _split_top_level(s: str) -> list[str]:
+    """Split a string on commas, but only at bracket depth 0."""
+    parts: list[str] = []
+    depth = 0
+    current: list[str] = []
+    for ch in s:
+        if ch in "([":
+            depth += 1
+            current.append(ch)
+        elif ch in ")]":
+            depth -= 1
+            current.append(ch)
+        elif ch == "," and depth == 0:
+            parts.append("".join(current))
+            current = []
+        else:
+            current.append(ch)
+    parts.append("".join(current))
+    return parts
 
 
 def _annotation_to_str(node: ast.expr) -> str:

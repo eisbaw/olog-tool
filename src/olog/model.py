@@ -7,10 +7,15 @@ and a parser for loading them from YAML files.
 
 from __future__ import annotations
 
+import logging
 import pathlib
+from collections import defaultdict
+from functools import cached_property
 
 import yaml
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+log = logging.getLogger(__name__)
 
 
 class OlogType(BaseModel):
@@ -120,6 +125,8 @@ class FunctorMapping(BaseModel):
 class Olog(BaseModel):
     """A complete olog: types, aspects, facts, and extended constructs."""
 
+    model_config = ConfigDict(frozen=True)
+
     name: str
     description: str = ""
     types: list[OlogType] = Field(default_factory=list)
@@ -131,29 +138,59 @@ class Olog(BaseModel):
     pushouts: list[Pushout] = Field(default_factory=list)
     functors: list[FunctorMapping] = Field(default_factory=list)
 
+    @cached_property
+    def _type_index(self) -> dict[str, OlogType]:
+        return {t.id: t for t in self.types}
+
+    @cached_property
+    def _aspect_index(self) -> dict[str, Aspect]:
+        return {a.id: a for a in self.aspects}
+
+    @cached_property
+    def _aspects_by_source(self) -> dict[str, list[Aspect]]:
+        idx: dict[str, list[Aspect]] = defaultdict(list)
+        for a in self.aspects:
+            idx[a.source].append(a)
+        return dict(idx)
+
+    @cached_property
+    def _aspects_by_target(self) -> dict[str, list[Aspect]]:
+        idx: dict[str, list[Aspect]] = defaultdict(list)
+        for a in self.aspects:
+            idx[a.target].append(a)
+        return dict(idx)
+
     def type_by_id(self, type_id: str) -> OlogType | None:
-        return next((t for t in self.types if t.id == type_id), None)
+        return self._type_index.get(type_id)
 
     def aspect_by_id(self, aspect_id: str) -> Aspect | None:
-        return next((a for a in self.aspects if a.id == aspect_id), None)
+        return self._aspect_index.get(aspect_id)
 
     def type_ids(self) -> set[str]:
-        return {t.id for t in self.types}
+        return set(self._type_index.keys())
 
     def aspect_ids(self) -> set[str]:
-        return {a.id for a in self.aspects}
+        return set(self._aspect_index.keys())
 
     def aspects_from(self, type_id: str) -> list[Aspect]:
-        return [a for a in self.aspects if a.source == type_id]
+        return self._aspects_by_source.get(type_id, [])
 
     def aspects_to(self, type_id: str) -> list[Aspect]:
-        return [a for a in self.aspects if a.target == type_id]
+        return self._aspects_by_target.get(type_id, [])
+
+    def outgoing_map(self) -> dict[str, list[tuple[str, str, str]]]:
+        """Return map of type_id -> [(aspect_id, label, target_id)]."""
+        result: dict[str, list[tuple[str, str, str]]] = {t.id: [] for t in self.types}
+        for a in self.aspects:
+            if a.source in result:
+                result[a.source].append((a.id, a.label, a.target))
+        return result
 
     def resolve_path(self, path: Path) -> list[Aspect]:
         """Resolve a Path to its list of Aspect objects. Raises KeyError if any missing."""
         result = []
         for aid in path.aspects:
-            aspect = self.aspect_by_id(aid)
+            aspect = self._aspect_index.get(aid)
             if aspect is None:
                 raise KeyError(f"Unknown aspect '{aid}'")
             result.append(aspect)
@@ -183,6 +220,7 @@ class Olog(BaseModel):
 
 def load_olog_file(path: str | pathlib.Path) -> Olog:
     """Load an olog from a YAML file."""
+    log.debug("Loading olog from file: %s", path)
     with open(path) as f:
         data = yaml.safe_load(f)
     return Olog.model_validate(data)

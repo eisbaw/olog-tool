@@ -70,7 +70,7 @@ def test_cli_check_path_equal():
         ],
     )
     assert result.exit_code == 0
-    assert "equal" in result.output.lower()
+    assert "EQUAL" in result.output
 
 
 def test_cli_export_lean():

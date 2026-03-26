@@ -8,12 +8,15 @@ Encodes olog constraints as SMT formulas for:
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 from typing import Any
 
 import z3
 
 from olog.model import Olog, Path
+
+log = logging.getLogger(__name__)
 
 
 @dataclass

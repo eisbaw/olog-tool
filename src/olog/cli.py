@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import logging
 import sys
 
 import click
 
 from olog.model import Path, load_olog
+
+log = logging.getLogger("olog")
 
 
 def _load(file: str):
@@ -16,13 +19,21 @@ def _load(file: str):
     except FileNotFoundError:
         raise click.UsageError(f"File not found: {file}")
     except Exception as e:
+        log.debug("Failed to load olog: %s", e, exc_info=True)
         raise click.UsageError(f"Failed to load olog: {e}")
 
 
 @click.group()
-def main():
+@click.option("-v", "--verbose", is_flag=True, help="Enable verbose logging")
+@click.option("-q", "--quiet", is_flag=True, help="Suppress warnings")
+def main(verbose: bool, quiet: bool):
     """olog - categorical knowledge representation toolkit."""
-    pass
+    if verbose:
+        logging.basicConfig(level=logging.DEBUG, format="%(name)s: %(message)s")
+    elif quiet:
+        logging.basicConfig(level=logging.ERROR)
+    else:
+        logging.basicConfig(level=logging.WARNING, format="%(message)s")
 
 
 @main.command()
@@ -103,7 +114,11 @@ def verify(file: str):
 @click.option("--lhs", required=True, help="Comma-separated aspect IDs for left path")
 @click.option("--rhs", required=True, help="Comma-separated aspect IDs for right path")
 def check_path(file: str, lhs: str, rhs: str):
-    """Check if two paths are provably equal."""
+    """Check if two paths are provably equal.
+
+    Exit code 0 = paths are provably equal.
+    Exit code 1 = paths are NOT provably equal (counterexample exists).
+    """
     from olog.z3_verify import check_path_equality
 
     olog = _load(file)
@@ -111,9 +126,16 @@ def check_path(file: str, lhs: str, rhs: str):
     rhs_path = Path(aspects=rhs.split(","))
     result = check_path_equality(olog, lhs_path, rhs_path)
 
-    click.echo(result.message)
-    if result.satisfiable is True:
+    # Z3 returns satisfiable=False when no counterexample exists (paths equal).
+    # Translate to user-facing language.
+    if result.satisfiable is False:
+        click.echo(f"EQUAL: paths [{lhs}] and [{rhs}] are provably equal")
+    elif result.satisfiable is True:
+        click.echo(f"NOT EQUAL: paths [{lhs}] and [{rhs}] are not provably equal")
         sys.exit(1)
+    else:
+        click.echo(f"UNKNOWN: {result.message}")
+        sys.exit(2)
 
 
 @main.command("export-lean")

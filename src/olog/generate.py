@@ -32,11 +32,7 @@ def generate_pydantic(olog: Olog) -> str:
         "",
     ]
 
-    # Build a map: type_id -> list of outgoing aspects
-    outgoing: dict[str, list[tuple[str, str, str]]] = {t.id: [] for t in olog.types}
-    for a in olog.aspects:
-        if a.source in outgoing:
-            outgoing[a.source].append((a.id, a.label, a.target))
+    outgoing = olog.outgoing_map()
 
     for t in olog.types:
         class_name = _to_class_name(t.id)
@@ -67,11 +63,7 @@ def generate_json_schema(olog: Olog) -> dict:
     """Generate a JSON Schema document from an olog."""
     definitions: dict[str, dict] = {}
 
-    # Build outgoing map
-    outgoing: dict[str, list[tuple[str, str, str]]] = {t.id: [] for t in olog.types}
-    for a in olog.aspects:
-        if a.source in outgoing:
-            outgoing[a.source].append((a.id, a.label, a.target))
+    outgoing = olog.outgoing_map()
 
     for t in olog.types:
         schema_name = _to_class_name(t.id)

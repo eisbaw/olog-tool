@@ -87,3 +87,21 @@ class Controller(BaseModel):
     aspect_ids = [a["id"] for a in result["aspects"]]
     assert "device_controller" in aspect_ids
     assert "controller_device" in aspect_ids
+
+
+def test_nested_generic_dict():
+    """Dict[str, List[Foo]] should flag Foo as a collection warning, not crash."""
+    code = '''
+class Foo:
+    name: str
+
+class Bar:
+    items: Dict[str, List[Foo]]
+    direct: Foo
+'''
+    result = extract_from_source(code)
+    aspect_ids = [a["id"] for a in result["aspects"]]
+    # direct: Foo should be extracted
+    assert "bar_direct" in aspect_ids
+    # Dict[str, List[Foo]] is a collection, should be excluded
+    assert "bar_items" not in aspect_ids
